@@ -3,150 +3,166 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>מתרגלים שברים</title>
-<meta name="claude:search" content="תרגול שברים בעברית: מציאת השלם, מציאת החלק ומציאת השבר. עונים על שאלות, מקבלים רמז בשלבים וצוברים נקודות. מעוצב כמו לוח כיתה עם טושים.">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<title>כפל וחילוק שברים</title>
+<meta name="claude:search" content="תרגול כפל וחילוק שברים בעברית: הסברים, תרגילים עם רמזים ופתרון, ומבחן של 12 שאלות עם ציון. כולל מספרים מעורבים, מספר חסר ובעיות מילוליות.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#dfe5ea;--board:#fdfefe;--ink:#23246b;--red:#c22a4a;--green:#14734a;--line:#aab4be;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12161b;--board:#1d242c;--ink:#e4e6ff;--red:#ff8098;--green:#6fdca6;--line:#4a5663}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#12161b;--board:#1d242c;--ink:#e4e6ff;--red:#ff8098;--green:#6fdca6;--line:#4a5663}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,Arial,sans-serif;font-size:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,Arial,sans-serif;font-size:18px;line-height:1.7}
 main{max-width:34rem;margin:auto;padding:16px}
-h1{margin:4px 0 12px;font-size:1.8rem}
-button,input{font:inherit;color:var(--ink);background:var(--board);border:2px solid var(--line);border-radius:10px;padding:8px 14px}
+h1{margin:0 0 10px;font-size:1.6rem}
+h2{margin:0;color:var(--red);font-size:1.25rem}
+button,input{font:inherit;color:var(--ink);background:var(--board);border:2px solid var(--line);border-radius:10px;padding:6px 12px}
 button{cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red)}
 nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-nav button[aria-pressed=true]{background:var(--ink);color:var(--board);border-color:var(--ink)}
-.board{background:var(--board);border:8px solid var(--line);border-radius:6px;padding:18px;text-align:center}
-.kind{color:var(--red);font-weight:700}
-.q{font-size:1.5rem;line-height:2.4;min-height:5em}
-.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 4px}
-.f>:first-child{border-bottom:2px solid;padding:0 6px}
-input{width:5.5em;text-align:center;direction:ltr}
-.ans{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
-.ans .col{display:flex;flex-direction:column;align-items:center;gap:4px}
-.ans .col input:first-child{margin-bottom:2px}
+[aria-pressed=true]{background:var(--ink);color:var(--board)}
+.board{background:var(--board);border:6px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px;text-align:center}
+.m{display:inline-block;direction:ltr;unicode-bidi:isolate;font-weight:700;line-height:2.8}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.3;margin:0 3px;text-align:center}
+.f>:first-child{border-bottom:2px solid;padding:0 5px}
+.ans{display:flex;direction:ltr;justify-content:center;align-items:center;gap:10px;margin:10px 0}
+.ans input{width:4.2em;text-align:center}
+.col{display:flex;flex-direction:column;gap:6px}
+.col span{border-top:3px solid}
 .main{background:var(--red);color:var(--board);border-color:var(--red);font-weight:700}
-#msg{min-height:1.6em;font-weight:500;margin:12px 0}
-#hint{line-height:2.4;color:var(--red)}
-#learn .board{margin-bottom:14px;line-height:2}
-.bar{display:flex;border:2px solid var(--ink);margin:8px 0}.bar i{flex:1;min-height:36px;font-style:normal}.bar i+i{border-inline-start:2px solid var(--ink)}.bar .on{background:color-mix(in srgb,var(--red) 35%,transparent)}
-summary{cursor:pointer;color:var(--red);font-weight:500}
+summary{cursor:pointer;color:var(--red)}
 [hidden]{display:none!important}
-.score{display:flex;justify-content:space-between;margin:12px 4px}
 </style>
 </head>
 <body>
 <main>
-<h1>מתרגלים שברים</h1>
+<h1>כפל וחילוק שברים</h1>
 <nav id="tabs"><button data-v="learn">1. לומדים</button><button data-v="practice">2. מתרגלים</button><button data-v="test">3. מבחן</button></nav>
-<section id="learn">
-<div class="board"><div class="kind">קודם כול: מה זה שבר?</div><p>דמיין חפיסת שוקולד. החפיסה כולה היא <b>השלם</b>. שוברים אותה ל־3 חתיכות <b>שוות</b> ולוקחים 2:</p><div class="bar"><i class="on"></i><i class="on"></i><i class=""></i></div><p>לקחת <span class="f"><span>2</span><span>3</span></span> מהחפיסה.<br>המספר למטה (<b>מכנה</b>): לכמה חתיכות שוות חילקנו.<br>המספר למעלה (<b>מונה</b>): כמה חתיכות לקחנו.</p><p><b>הסוד:</b> ברוב השאלות, אם יודעים כמה שווה <b>חתיכה אחת</b>, קל למצוא את כל השאר.</p></div>
-<div class="board"><div class="kind">מציאת החלק: יש לי הכול, כמה זה חלק ממנו?</div><p>כמה זה <span class="f"><span>2</span><span>3</span></span> מתוך 60 סוכריות?</p><p><b>צעד 1:</b> המכנה 3, אז מחלקים את 60 הסוכריות ל־3 קבוצות שוות. למה לחלק? כי כל קבוצה צריכה לקבל אותה כמות.</p><div class="bar"><i class="">20</i><i class="">20</i><i class="">20</i></div><p><bdi dir="ltr">60 : 3 = 20</bdi> בכל קבוצה.</p><p><b>צעד 2:</b> המונה 2, אז לוקחים 2 קבוצות. למה לכפול? כי לוקחים 20 ועוד 20.</p><div class="bar"><i class="on">20</i><i class="on">20</i><i class="">20</i></div><p><bdi dir="ltr">2 × 20 = 40</bdi></p><details><summary>נסה בעצמך: כמה זה <span class="f"><span>3</span><span>4</span></span> מתוך 20?</summary><p><bdi dir="ltr">20 : 4 = 5</bdi>, ואז <bdi dir="ltr">3 × 5 = 15</bdi></p></details></div>
-<div class="board"><div class="kind">מציאת השלם: יש לי חלק, כמה זה הכול?</div><p><span class="f"><span>2</span><span>3</span></span> מהסוכריות שלי הן 30. כמה סוכריות יש לי?</p><p>זהירות: ה־30 הוא <b>לא</b> הכול. הוא רק 2 חתיכות מתוך 3.</p><div class="bar"><i class="on">?</i><i class="on">?</i><i class="">?</i></div><p><b>צעד 1:</b> 2 החתיכות הצבועות שוות יחד 30, אז בכל אחת <bdi dir="ltr">30 : 2 = 15</bdi>. מחלקים במונה, כי ה־30 מתחלק בין החתיכות שיש לנו.</p><div class="bar"><i class="on">15</i><i class="on">15</i><i class="">15</i></div><p><b>צעד 2:</b> בשלם יש 3 חתיכות כאלה: <bdi dir="ltr">3 × 15 = 45</bdi></p><p><b>בדיקה:</b> <span class="f"><span>2</span><span>3</span></span> מתוך 45 זה באמת 30.</p><details><summary>נסה בעצמך: <span class="f"><span>3</span><span>5</span></span> ממספר הם 12. מה המספר?</summary><p><bdi dir="ltr">12 : 3 = 4</bdi>, ואז <bdi dir="ltr">5 × 4 = 20</bdi></p></details></div>
-<div class="board"><div class="kind">איזה חלק? כמה זה מתוך הכול</div><p>בכיתה 12 ילדים, ו־8 מהם בנים. איזה חלק הם הבנים?</p><p>כותבים: כמה יש לנו למעלה, כמה יש בסך הכול למטה: <span class="f"><span>8</span><span>12</span></span></p><div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><p><b>צמצום:</b> אפשר לסדר את הילדים בקבוצות של 4. מקבלים 3 קבוצות, ו־2 מהן בנים:</p><div class="bar"><i class="on">4</i><i class="on">4</i><i class="">4</i></div><p>לכן <span class="f"><span>8</span><span>12</span></span> = <span class="f"><span>2</span><span>3</span></span>. זו אותה כמות, רק בחתיכות גדולות יותר. לכן חייבים לחלק <b>גם למעלה וגם למטה באותו מספר</b>.</p><details><summary>נסה בעצמך: איזה חלק הם 25 מתוך 60?</summary><p><span class="f"><span>25</span><span>60</span></span>, מחלקים למעלה ולמטה ב־5 ומקבלים <span class="f"><span>5</span><span>12</span></span></p></details></div>
-<div class="board"><div class="kind">איך יודעים איזו שאלה זו?</div><p>שאל את עצמך: <b>האם אני יודע כמה זה הכול?</b></p><p>כן, ושואלים כמה זה שבר ממנו: <b>מציאת החלק</b>.<br>לא, יודעים רק כמה שווה השבר: <b>מציאת השלם</b>.<br>יודעים את שני המספרים ושואלים על השבר: <b>איזה חלק</b>.</p></div>
-<button class="main" id="start">למדתי, לתרגול</button>
-</section>
+<section id="learn"></section>
 <div id="play" hidden>
 <nav id="nav"></nav>
-<div class="board">
-<div class="kind" id="kind"></div>
-<div class="q" id="q"></div>
-<form id="form">
-<div class="ans" id="ans"></div>
-<div id="msg" role="status"></div>
-<div class="ans"><button class="main" id="go">בדיקה</button><button type="button" id="help">רמז</button></div>
-</form>
-<div id="hint"></div>
+<form class="board" id="form">
+<div id="info"></div>
+<p id="q"></p>
+<div class="ans" id="ans">
+<input id="w" inputmode="numeric" autocomplete="off" aria-label="מספר שלם" placeholder="שלם">
+<div class="col"><input id="n" inputmode="numeric" autocomplete="off" aria-label="מונה" placeholder="מונה"><span></span><input id="d" inputmode="numeric" autocomplete="off" aria-label="מכנה" placeholder="מכנה"></div>
 </div>
-<div class="score"><span id="score"></span><span id="streak"></span></div>
+<p id="msg" role="status"></p>
+<button class="main" id="go">בדיקה</button> <button type="button" id="help">רמז</button>
+<div id="hint"></div>
+</form>
 </div>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-const names=["מציאת השלם","מציאת החלק","איזה חלק?","מעורב"];
-let mode=3,cur,done,hints,tried,right=0,total=0,streak=0,last="",testing=false,qn=0,good=0,wrong=[];
-const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const gcd=(a,b)=>b?gcd(b,a%b):a;
-const frac=(a,b)=>`<span class="f"><span>${a}</span><span>${b}</span></span>`;
+const red=(n,d)=>{const g=gcd(n,d);return{n:n/g,d:d/g,w:0}};
+const F=(n,d)=>`<span class="f"><span>${n}</span><span>${d}</span></span>`;
+const show1=x=>x.d===1?`${x.n+x.w}`:`${x.w||""}${F(x.n,x.d)}`;
+const nice=x=>x.d===1?`${x.n}`:x.n>x.d?`${Math.floor(x.n/x.d)}${F(x.n%x.d,x.d)}`:F(x.n,x.d);
+const M=s=>`<span class="m">${s}</span>`;
+const imp=x=>({n:x.w*x.d+x.n,d:x.d});
+const int=n=>({w:0,n,d:1});
+function fr(){let d=rnd(2,9),n=rnd(1,d-1);return red(n,d)}
+const mix=()=>({...fr(),w:rnd(1,2)});
+const unit=()=>({w:0,n:1,d:rnd(2,6)});
+function solve(a,b,div){
+  const x=imp(a),y=imp(b),z=div?{n:y.d,d:y.n}:y,r=red(x.n*z.n,x.d*z.d);
+  const first=`${show1(a)} ${div?":":"×"} ${show1(b)}`;
+  const conv=`${show1(x)} ${div?":":"×"} ${show1(y)}`;
+  let s=M(first);
+  if(a.w||b.w)s+=`<br>הופכים למספר לא מעורב: ${M(conv)}`;
+  if(div)s+=`<br>הופכים את השני וכופלים: ${M(`${show1(x)} × ${show1(z)}`)}`;
+  s+=`<br>מונה כפול מונה, מכנה כפול מכנה: ${M(`${F(x.n*z.n,x.d*z.d)} = ${nice(r)}`)}`;
+  return{r,s};
+}
+const gens=[
+ ()=>[fr(),int(rnd(2,5)),1],
+ ()=>[int(rnd(2,9)),unit(),1],
+ ()=>[mix(),unit(),1],
+ ()=>[fr(),fr(),1],
+ ()=>[int(rnd(2,9)),fr(),0],
+ ()=>[int(rnd(2,9)),fr(),1],
+ ()=>[fr(),mix(),1],
+ ()=>{const a=unit(),x=fr(),c=imp(x);return[{w:0,...red(c.n,c.d*a.d)},a,1,a]},
+ ()=>{const a=unit(),t=mix(),i=imp(t);return[t,a,1,a]},
+ ()=>[mix(),fr(),0],
+ ()=>[mix(),unit(),0],
+ ()=>[mix(),fr(),1]
+];
+const groups=[["כפל",[4,9]],["חילוק",[0,1,2,3,5,6,11]],["מספר חסר",[7,8]],["בעיות",[10]],["מעורב",[0,1,2,3,4,5,6,7,8,9,10,11]]];
+let mode=4,testing=false,cur,done,tried,helped,right=0,total=0,qn=0,good=0,wrong=[];
 function make(){
-  const t=testing?qn%3:mode<3?mode:rnd(0,2);
-  let d,n;
-  do{d=rnd(2,8);n=rnd(1,d-1)}while(gcd(n,d)>1);
-  const k=rnd(2,10),part=n*k,whole=d*k;
-  if(t===0)return{t,a:whole,q:`${frac(n,d)} מהמספר הם ${part}.<br>מה השלם?`,
-    h:[`מחלקים את החלק במונה: <bdi dir="ltr">${part} : ${n}</bdi>`,`<bdi dir="ltr">${part} : ${n} = ${k}</bdi>. עכשיו כופלים במכנה ${d}.`],
-    s:`${d} × (<bdi dir="ltr">${part} : ${n}</bdi>) = ${whole}`};
-  if(t===1)return{t,a:part,q:`כמה זה ${frac(n,d)} מתוך ${whole}?`,
-    h:[`מחלקים את השלם במכנה: <bdi dir="ltr">${whole} : ${d}</bdi>`,`<bdi dir="ltr">${whole} : ${d} = ${k}</bdi>. עכשיו כופלים במונה ${n}.`],
-    s:`${n} × (<bdi dir="ltr">${whole} : ${d}</bdi>) = ${part}`};
-  const g=gcd(part,whole);
-  return{t,n,d,q:`איזה חלק הם ${part} מתוך ${whole}?<br><small>כתבו שבר מצומצם</small>`,
-    h:[`כותבים את החלק מעל השלם: ${frac(part,whole)}`,`מצמצמים: מחלקים את המונה ואת המכנה ב־${g}.`],
-    s:`${frac(part,whole)} = ${frac(n,d)}`};
+  const g=groups[mode][1],t=testing?qn:g[rnd(0,g.length-1)];
+  const [a,b,div,known]=gens[t](),p=solve(a,b,div);
+  let q=M(`${show1(a)} ${div?":":"×"} ${show1(b)} =`),h;
+  if(known){q=`מה המספר החסר?<br>${M(`${show1(known)} × ___ = ${show1(a)}`)}`;h=`כדי למצוא את המספר החסר מחלקים את התוצאה במספר שידוע: ${M(`${show1(a)} : ${show1(known)}`)}`}
+  else if(t===10){q=`קניתי ${M(show1(a))} ליטר מיץ. שתיתי ${M(show1(b))} ממנו.<br>כמה ליטר שתיתי?`;h="שבר <b>מתוך</b> כמות זה כפל."}
+  else h=(a.w||b.w?"קודם הופכים את המספר המעורב לשבר. ":"")+(div?"בחילוק: הופכים את המספר השני וכופלים.":"כופלים מונה במונה ומכנה במכנה. מספר שלם הוא שבר עם מכנה 1.");
+  return{q,h,r:p.r,s:p.s};
 }
+function status(){$("info").textContent=testing?`שאלה ${qn+1} מתוך 12`:`נכון בניסיון ראשון: ${right} מתוך ${total}`}
 function next(){
-  let p;do{p=make()}while(p.q===last);
-  cur=p;last=p.q;done=false;hints=0;tried=false;
-  $("kind").textContent=names[p.t];$("q").innerHTML=p.q;
-  const inp=(id,l)=>`<input id="${id}" inputmode="numeric" autocomplete="off" aria-label="${l}">`;
-  $("ans").innerHTML=p.t===2?`<div class="col">${inp("x","מונה")}<span style="width:100%;border-top:3px solid"></span>${inp("y","מכנה")}</div>`:inp("x","תשובה");
-  $("msg").textContent="";$("hint").innerHTML="";$("go").textContent="בדיקה";$("go").hidden=false;$("help").hidden=testing;
+  cur=make();done=tried=helped=false;status();
+  $("q").innerHTML=cur.q;$("ans").hidden=false;$("w").value=$("n").value=$("d").value="";
+  $("msg").textContent=$("hint").innerHTML="";$("go").textContent="בדיקה";$("help").hidden=testing;
 }
-function say(text,c){$("msg").textContent=text;$("msg").style.color=`var(--${c})`}
-function score(){if(testing){$("score").textContent=`שאלה ${Math.min(qn+1,10)} מתוך 10`;$("streak").textContent="";return}$("score").textContent=`נכון בפעם הראשונה: ${right} מתוך ${total}`;$("streak").textContent=`ברצף: ${streak}`}
+function say(s,c){$("msg").textContent=s;$("msg").style.color=`var(--${c})`}
 $("form").onsubmit=e=>{
   e.preventDefault();
   if(done){
     if(testing){
-      if(qn===10){show("test");return}
-      if(++qn===10){finish();return}
-      score();
+      if(qn===12){show("test");return}
+      if(++qn===12){
+        $("info").textContent="סוף המבחן";$("q").textContent=`הציון: ${Math.round(good/12*100)}`;$("ans").hidden=true;
+        say(wrong.length?"כדאי לעבור על אלה:":"מצוין, הכול נכון!",wrong.length?"red":"green");
+        $("hint").innerHTML=wrong.join("<hr>");$("go").textContent="מבחן חדש";return;
+      }
     }
-    next();$("x").focus();return
+    next();return;
   }
-  const x=$("x").value.trim(),y=cur.t===2?$("y").value.trim():"1";
-  if(!/^\d+$/.test(x)||!/^\d+$/.test(y)||+y===0){say("כתבו מספרים שלמים בכל המשבצות","red");return}
-  const ok=cur.t===2?+x*cur.d===+y*cur.n:+x===cur.a;
-  if(ok&&cur.t===2&&+y!==cur.d){say("השבר שווה, אבל אפשר לצמצם עוד","red");return}
+  const [w,n,d]=["w","n","d"].map(i=>$(i).value.trim());
+  if([w,n,d].some(v=>v&&!/^\d+$/.test(v))||(!w&&!n&&!d)||!!n!==!!d||(d&&+d===0)){say("כתבו מספר שלם, או שבר עם מונה ומכנה","red");return}
+  const den=+d||1,num=(+w)*den+(+n),ok=num*cur.r.d===cur.r.n*den;
   if(testing){
-    done=true;if(ok)good++;else wrong.push(`<div>${cur.q.split("<br><small>")[0]}<br><bdi dir="ltr">${cur.s}</bdi></div>`);
-    say(ok?"נכון!":"לא נכון. כך פותרים:",ok?"green":"red");$("hint").innerHTML=`<bdi dir="ltr">${cur.s}</bdi>`;
-    $("go").textContent=qn===9?"לציון":"לשאלה הבאה";$("go").focus();return
+    done=true;if(ok)good++;else wrong.push(`<div>${cur.q}<br>${cur.s}</div>`);
+    say(ok?"נכון!":"לא נכון. כך פותרים:",ok?"green":"red");if(!ok)$("hint").innerHTML=cur.s;
+    $("go").textContent=qn===11?"לציון":"לשאלה הבאה";return;
   }
-  const first=!tried&&!hints;
-  if(!tried){total++;tried=true;if(ok&&first){right++;streak++}else streak=0}
-  if(ok){done=true;say("נכון, כל הכבוד!","green");$("hint").innerHTML=`<bdi dir="ltr">${cur.s}</bdi>`;$("go").textContent="לשאלה הבאה";$("help").hidden=true;$("go").focus()}
-  else say("עוד לא. נסו שוב או בקשו רמז","red");
-  score();
+  if(!tried){tried=true;total++;if(ok&&!helped)right++}
+  if(ok){done=true;say(gcd(+n,den)>1&&n?"נכון! אפשר גם לצמצם:":"כל הכבוד!","green");$("hint").innerHTML=cur.s;$("go").textContent="לשאלה הבאה";$("help").hidden=true}
+  else say("עוד לא. נסו שוב","red");
+  status();
 };
 $("help").onclick=()=>{
-  if(hints<2)$("hint").innerHTML+=`<div>${cur.h[hints++]}</div>`;
-  if(hints===2)$("help").hidden=true;
+  $("hint").innerHTML=helped?cur.s:cur.h;
+  if(helped){done=true;$("go").textContent="לשאלה הבאה";$("help").hidden=true;if(!tried){total++;status()}}
+  else{helped=true;$("help").textContent="הראו פתרון"}
 };
-function finish(){
-  qn=10;$("kind").textContent="סוף המבחן";$("q").innerHTML=`הציון שלך: ${good*10}`;
-  $("ans").innerHTML="";say(wrong.length?"כדאי לעבור על השאלות האלה:":"ענית נכון על הכול!",wrong.length?"red":"green");
-  $("hint").innerHTML=wrong.join("<hr>");$("go").textContent="מבחן חדש";done=true;$("score").textContent=`${good} נכונות מתוך 10`;
-}
 function show(v){
   [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
   $("learn").hidden=v!=="learn";$("play").hidden=v==="learn";
-  testing=v==="test";$("nav").hidden=testing;
-  if(testing){qn=0;good=0;wrong=[]}
-  if(v!=="learn"){next();score()}
+  testing=v==="test";$("nav").hidden=testing;qn=good=0;wrong=[];
+  if(v!=="learn"){$("help").textContent="רמז";next()}
   scrollTo(0,0);
 }
+const card=(t,body,q,a)=>`<div class="board"><h2>${t}</h2>${body}${q?`<details><summary>נסה בעצמך: ${q}</summary>${a}</details>`:""}</div>`;
+$("learn").innerHTML=
+card("כפל שברים",`<p>״כפול״ בשברים אומר הרבה פעמים <b>״מתוך״</b>. ${M(`${F(1,2)} × ${F(3,4)}`)} זה חצי מתוך שלושה רבעים, כמו חצי ממה שנשאר מפיצה.</p><p>כופלים מונה במונה ומכנה במכנה:<br>${M(`${F(1,2)} × ${F(3,4)} = ${F(3,8)}`)}</p><p>מספר שלם כותבים מעל 1:<br>${M(`5 × ${F(2,3)} = ${F(5,1)} × ${F(2,3)} = ${F(10,3)} = 3${F(1,3)}`)}</p>`,M(`${F(2,5)} × ${F(3,7)}`),M(F(6,35)))+
+card("חילוק: כמה פעמים נכנס?",`<p>${M(`4 : ${F(1,2)}`)} שואל: <b>כמה חצאים יש ב־4?</b><br>בכל שלם יש 2 חצאים, לכן ${M("4 × 2 = 8")}.</p><p>לכן במקום לחלק <b>הופכים את השבר השני וכופלים</b>. את הראשון לא הופכים.<br>${M(`${F(3,5)} : ${F(2,7)} = ${F(3,5)} × ${F(7,2)} = ${F(21,10)} = 2${F(1,10)}`)}</p><p>חילוק במספר שלם זה לחלק בין אנשים. חצי עוגה ל־3 ילדים:<br>${M(`${F(1,2)} : 3 = ${F(1,2)} × ${F(1,3)} = ${F(1,6)}`)}</p>`,M(`5 : ${F(1,4)}`),"20")+
+card("מספר מעורב",`<p>לפני כפל או חילוק <b>תמיד</b> הופכים אותו לשבר. ב־${M(`3${F(1,2)}`)} יש 3 שלמים, כל אחד 2 חצאים, ועוד חצי:<br>${M(`3${F(1,2)} = ${F("3×2+1",2)} = ${F(7,2)}`)}</p>`,M(`2${F(2,3)}`),M(F(8,3)))+
+card("מספר חסר",`<p>ב־${M("3 × ___ = 12")} מוצאים את החסר בחילוק: ${M("12 : 3 = 4")}. בשברים אותו דבר:<br>${M(`${F(1,4)} × ___ = ${F(3,20)}`)}<br>${M(`${F(3,20)} : ${F(1,4)} = ${F(3,20)} × ${F(4,1)} = ${F(3,5)}`)}</p>`)+
+card("בעיה מילולית",`<p>היו ${M(`1${F(1,2)}`)} ק״ג קמח והשתמשתי ב־${M(F(1,5))} ממנו. כמה השתמשתי?</p><p>״חמישית <b>מתוך</b>״ זה כפל:<br>${M(`${F(3,2)} × ${F(1,5)} = ${F(3,10)}`)}</p>`)+
+card("צמצום",`<p>בסוף בודקים אם אפשר לחלק את המונה ואת המכנה באותו מספר:<br>${M(`${F(12,18)} = ${F(2,3)}`)} (חילקנו ב־6)</p>`)+
+`<button class="main" id="start">למדתי, לתרגול</button>`;
 [...$("tabs").children].forEach(b=>b.onclick=()=>show(b.dataset.v));
 $("start").onclick=()=>show("practice");
-names.forEach((nm,i)=>{
-  const b=document.createElement("button");b.textContent=nm;b.setAttribute("aria-pressed",i===mode);
-  b.onclick=()=>{mode=i;[...$("nav").children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));next()};
+groups.forEach(([name],i)=>{
+  const b=document.createElement("button");b.textContent=name;b.setAttribute("aria-pressed",i===mode);
+  b.onclick=()=>{mode=i;[...$("nav").children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));$("help").textContent="רמז";next()};
   $("nav").append(b);
 });
+const _next=next;next=()=>{$("help").textContent="רמז";_next()};
 show("learn");
 </script>
 </body>
