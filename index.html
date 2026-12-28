@@ -63,9 +63,10 @@ const nice=x=>x.d===1?`${x.n}`:x.n>x.d?`${Math.floor(x.n/x.d)}${F(x.n%x.d,x.d)}`
 const M=s=>`<span class="m">${s}</span>`;
 const imp=x=>({n:x.w*x.d+x.n,d:x.d});
 const int=n=>({w:0,n,d:1});
-function fr(){let d=rnd(2,9),n=rnd(1,d-1);return red(n,d)}
-const mix=()=>({...fr(),w:rnd(1,2)});
-const unit=()=>({w:0,n:1,d:rnd(2,6)});
+let order=[];
+function fr(){let d=rnd(3,12),n=rnd(1,d-1);return red(n,d)}
+const mix=()=>({...fr(),w:rnd(1,4)});
+const unit=()=>({w:0,n:1,d:rnd(2,9)});
 function solve(a,b,div){
   const x=imp(a),y=imp(b),z=div?{n:y.d,d:y.n}:y,r=red(x.n*z.n,x.d*z.d);
   const first=`${show1(a)} ${div?":":"×"} ${show1(b)}`;
@@ -77,12 +78,12 @@ function solve(a,b,div){
   return{r,s};
 }
 const gens=[
- ()=>[fr(),int(rnd(2,5)),1],
- ()=>[int(rnd(2,9)),unit(),1],
+ ()=>[fr(),int(rnd(2,9)),1],
+ ()=>[int(rnd(3,15)),unit(),1],
  ()=>[mix(),unit(),1],
  ()=>[fr(),fr(),1],
- ()=>[int(rnd(2,9)),fr(),0],
- ()=>[int(rnd(2,9)),fr(),1],
+ ()=>[int(rnd(3,15)),fr(),0],
+ ()=>[int(rnd(3,15)),fr(),1],
  ()=>[fr(),mix(),1],
  ()=>{const a=unit(),x=fr(),c=imp(x);return[{w:0,...red(c.n,c.d*a.d)},a,1,a]},
  ()=>{const a=unit(),t=mix(),i=imp(t);return[t,a,1,a]},
@@ -93,11 +94,11 @@ const gens=[
 const groups=[["כפל",[4,9]],["חילוק",[0,1,2,3,5,6,11]],["מספר חסר",[7,8]],["בעיות",[10]],["מעורב",[0,1,2,3,4,5,6,7,8,9,10,11]]];
 let mode=4,testing=false,cur,done,tried,helped,right=0,total=0,qn=0,good=0,wrong=[];
 function make(){
-  const g=groups[mode][1],t=testing?qn:g[rnd(0,g.length-1)];
+  const g=groups[mode][1],t=testing?order[qn]:g[rnd(0,g.length-1)];
   const [a,b,div,known]=gens[t](),p=solve(a,b,div);
   let q=M(`${show1(a)} ${div?":":"×"} ${show1(b)} =`),h;
   if(known){q=`מה המספר החסר?<br>${M(`${show1(known)} × ___ = ${show1(a)}`)}`;h=`כדי למצוא את המספר החסר מחלקים את התוצאה במספר שידוע: ${M(`${show1(a)} : ${show1(known)}`)}`}
-  else if(t===10){q=`קניתי ${M(show1(a))} ליטר מיץ. שתיתי ${M(show1(b))} ממנו.<br>כמה ליטר שתיתי?`;h="שבר <b>מתוך</b> כמות זה כפל."}
+  else if(t===10){const [x,y]=[M(show1(a)),M(show1(b))];q=[`בבקבוק היו ${x} ליטר חלב. השתמשתי ב־${y} ממנו.<br>בכמה ליטר השתמשתי?`,`אורך חבל ${x} מטר. גזרתי ${y} ממנו.<br>כמה מטרים גזרתי?`,`בשק היו ${x} ק״ג אורז. בישלנו ${y} ממנו.<br>כמה ק״ג בישלנו?`,`אורך מסלול ${x} ק״מ. רצתי ${y} ממנו.<br>כמה ק״מ רצתי?`][rnd(0,3)];h="שבר <b>מתוך</b> כמות זה כפל."}
   else h=(a.w||b.w?"קודם הופכים את המספר המעורב לשבר. ":"")+(div?"בחילוק: הופכים את המספר השני וכופלים.":"כופלים מונה במונה ומכנה במכנה. מספר שלם הוא שבר עם מכנה 1.");
   return{q,h,r:p.r,s:p.s};
 }
@@ -142,7 +143,7 @@ $("help").onclick=()=>{
 function show(v){
   [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
   $("learn").hidden=v!=="learn";$("play").hidden=v==="learn";
-  testing=v==="test";$("nav").hidden=testing;qn=good=0;wrong=[];
+  testing=v==="test";order=[...Array(12).keys()].sort(()=>Math.random()-.5);$("nav").hidden=testing;qn=good=0;wrong=[];
   if(v!=="learn"){$("help").textContent="רמז";next()}
   scrollTo(0,0);
 }
