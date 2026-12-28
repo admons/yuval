@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>כפל וחילוק שברים</title>
+<meta name="claude:search" content="תרגול כפל וחילוק שברים בעברית: הסברים, תרגילים עם רמזים ופתרון, ומבחן של 12 שאלות עם ציון. כולל מספרים מעורבים, מספר חסר ובעיות מילוליות.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#dfe5ea;--board:#fdfefe;--ink:#23246b;--red:#c22a4a;--green:#14734a;--line:#aab4be;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12161b;--board:#1d242c;--ink:#e4e6ff;--red:#ff8098;--green:#6fdca6;--line:#4a5663}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12161b;--board:#1d242c;--ink:#e4e6ff;--red:#ff8098;--green:#6fdca6;--line:#4a5663}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,Arial,sans-serif;font-size:18px;line-height:1.7}
+main{max-width:34rem;margin:auto;padding:16px}
+h1{margin:0 0 10px;font-size:1.6rem}
+h2{margin:0;color:var(--red);font-size:1.25rem}
+button,input{font:inherit;color:var(--ink);background:var(--board);border:2px solid var(--line);border-radius:10px;padding:6px 12px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--red)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+[aria-pressed=true]{background:var(--ink);color:var(--board)}
+.board{background:var(--board);border:6px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px;text-align:center}
+.m{display:inline-block;direction:ltr;unicode-bidi:isolate;font-weight:700;line-height:2.8}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.3;margin:0 3px;text-align:center}
+.f>:first-child{border-bottom:2px solid;padding:0 5px}
+.ans{display:flex;direction:ltr;justify-content:center;align-items:center;gap:10px;margin:10px 0}
+.ans input{width:4.2em;text-align:center}
+.col{display:flex;flex-direction:column;gap:6px}
+.col span{border-top:3px solid}
+.main{background:var(--red);color:var(--board);border-color:var(--red);font-weight:700}
+summary{cursor:pointer;color:var(--red)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>כפל וחילוק שברים</h1>
+<nav id="tabs"><button data-v="learn">1. לומדים</button><button data-v="practice">2. מתרגלים</button><button data-v="test">3. מבחן</button></nav>
+<section id="learn"></section>
+<div id="play" hidden>
+<nav id="nav"></nav>
+<form class="board" id="form">
+<div id="info"></div>
+<p id="q"></p>
+<div class="ans" id="ans">
+<input id="w" inputmode="numeric" autocomplete="off" aria-label="מספר שלם" placeholder="שלם">
+<div class="col"><input id="n" inputmode="numeric" autocomplete="off" aria-label="מונה" placeholder="מונה"><span></span><input id="d" inputmode="numeric" autocomplete="off" aria-label="מכנה" placeholder="מכנה"></div>
+</div>
+<p id="msg" role="status"></p>
+<button class="main" id="go">בדיקה</button> <button type="button" id="help">רמז</button>
+<div id="hint"></div>
+</form>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const red=(n,d)=>{const g=gcd(n,d);return{n:n/g,d:d/g,w:0}};
+const F=(n,d)=>`<span class="f"><span>${n}</span><span>${d}</span></span>`;
+const show1=x=>x.d===1?`${x.n+x.w}`:`${x.w||""}${F(x.n,x.d)}`;
+const nice=x=>x.d===1?`${x.n}`:x.n>x.d?`${Math.floor(x.n/x.d)}${F(x.n%x.d,x.d)}`:F(x.n,x.d);
+const M=s=>`<span class="m">${s}</span>`;
+const imp=x=>({n:x.w*x.d+x.n,d:x.d});
+const int=n=>({w:0,n,d:1});
+let order=[];
+function fr(){let d=rnd(3,12),n=rnd(1,d-1);return red(n,d)}
+const mix=()=>({...fr(),w:rnd(1,4)});
+const unit=()=>({w:0,n:1,d:rnd(2,9)});
+function solve(a,b,div){
+  const x=imp(a),y=imp(b),z=div?{n:y.d,d:y.n}:y,r=red(x.n*z.n,x.d*z.d);
+  const first=`${show1(a)} ${div?":":"×"} ${show1(b)}`;
+  const conv=`${show1(x)} ${div?":":"×"} ${show1(y)}`;
+  let s=M(first);
+  if(a.w||b.w)s+=`<br>הופכים למספר לא מעורב: ${M(conv)}`;
+  if(div)s+=`<br>הופכים את השני וכופלים: ${M(`${show1(x)} × ${show1(z)}`)}`;
+  s+=`<br>מונה כפול מונה, מכנה כפול מכנה: ${M(`${F(x.n*z.n,x.d*z.d)} = ${nice(r)}`)}`;
+  return{r,s};
+}
+const gens=[
+ ()=>[fr(),int(rnd(2,9)),1],
+ ()=>[int(rnd(3,15)),unit(),1],
+ ()=>[mix(),unit(),1],
+ ()=>[fr(),fr(),1],
+ ()=>[int(rnd(3,15)),fr(),0],
+ ()=>[int(rnd(3,15)),fr(),1],
+ ()=>[fr(),mix(),1],
+ ()=>{const a=unit(),x=fr(),c=imp(x);return[{w:0,...red(c.n,c.d*a.d)},a,1,a]},
+ ()=>{const a=unit(),t=mix(),i=imp(t);return[t,a,1,a]},
+ ()=>[mix(),fr(),0],
+ ()=>[mix(),unit(),0],
+ ()=>[mix(),fr(),1]
+];
+const groups=[["כפל",[4,9]],["חילוק",[0,1,2,3,5,6,11]],["מספר חסר",[7,8]],["בעיות",[10]],["מעורב",[0,1,2,3,4,5,6,7,8,9,10,11]]];
+let mode=4,testing=false,cur,done,tried,helped,right=0,total=0,qn=0,good=0,wrong=[];
+function make(){
+  const g=groups[mode][1],t=testing?order[qn]:g[rnd(0,g.length-1)];
+  const [a,b,div,known]=gens[t](),p=solve(a,b,div);
+  let q=M(`${show1(a)} ${div?":":"×"} ${show1(b)} =`),h;
+  if(known){q=`מה המספר החסר?<br>${M(`${show1(known)} × ___ = ${show1(a)}`)}`;h=`כדי למצוא את המספר החסר מחלקים את התוצאה במספר שידוע: ${M(`${show1(a)} : ${show1(known)}`)}`}
+  else if(t===10){const [x,y]=[M(show1(a)),M(show1(b))];q=[`בבקבוק היו ${x} ליטר חלב. השתמשתי ב־${y} ממנו.<br>בכמה ליטר השתמשתי?`,`אורך חבל ${x} מטר. גזרתי ${y} ממנו.<br>כמה מטרים גזרתי?`,`בשק היו ${x} ק״ג אורז. בישלנו ${y} ממנו.<br>כמה ק״ג בישלנו?`,`אורך מסלול ${x} ק״מ. רצתי ${y} ממנו.<br>כמה ק״מ רצתי?`][rnd(0,3)];h="שבר <b>מתוך</b> כמות זה כפל."}
+  else h=(a.w||b.w?"קודם הופכים את המספר המעורב לשבר. ":"")+(div?"בחילוק: הופכים את המספר השני וכופלים.":"כופלים מונה במונה ומכנה במכנה. מספר שלם הוא שבר עם מכנה 1.");
+  return{q,h,r:p.r,s:p.s};
+}
+function status(){$("info").textContent=testing?`שאלה ${qn+1} מתוך 12`:`נכון בניסיון ראשון: ${right} מתוך ${total}`}
+function next(){
+  cur=make();done=tried=helped=false;status();
+  $("q").innerHTML=cur.q;$("ans").hidden=false;$("w").value=$("n").value=$("d").value="";
+  $("msg").textContent=$("hint").innerHTML="";$("go").textContent="בדיקה";$("help").hidden=testing;
+}
+function say(s,c){$("msg").textContent=s;$("msg").style.color=`var(--${c})`}
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  if(done){
+    if(testing){
+      if(qn===12){show("test");return}
+      if(++qn===12){
+        $("info").textContent="סוף המבחן";$("q").textContent=`הציון: ${Math.round(good/12*100)}`;$("ans").hidden=true;
+        say(wrong.length?"כדאי לעבור על אלה:":"מצוין, הכול נכון!",wrong.length?"red":"green");
+        $("hint").innerHTML=wrong.join("<hr>");$("go").textContent="מבחן חדש";return;
+      }
+    }
+    next();return;
+  }
+  const [w,n,d]=["w","n","d"].map(i=>$(i).value.trim());
+  if([w,n,d].some(v=>v&&!/^\d+$/.test(v))||(!w&&!n&&!d)||!!n!==!!d||(d&&+d===0)){say("כתבו מספר שלם, או שבר עם מונה ומכנה","red");return}
+  const den=+d||1,num=(+w)*den+(+n),ok=num*cur.r.d===cur.r.n*den;
+  if(testing){
+    done=true;if(ok)good++;else wrong.push(`<div>${cur.q}<br>${cur.s}</div>`);
+    say(ok?"נכון!":"לא נכון. כך פותרים:",ok?"green":"red");if(!ok)$("hint").innerHTML=cur.s;
+    $("go").textContent=qn===11?"לציון":"לשאלה הבאה";return;
+  }
+  if(!tried){tried=true;total++;if(ok&&!helped)right++}
+  if(ok){done=true;say(gcd(+n,den)>1&&n?"נכון! אפשר גם לצמצם:":"כל הכבוד!","green");$("hint").innerHTML=cur.s;$("go").textContent="לשאלה הבאה";$("help").hidden=true}
+  else say("עוד לא. נסו שוב","red");
+  status();
+};
+$("help").onclick=()=>{
+  $("hint").innerHTML=helped?cur.s:cur.h;
+  if(helped){done=true;$("go").textContent="לשאלה הבאה";$("help").hidden=true;if(!tried){total++;status()}}
+  else{helped=true;$("help").textContent="הראו פתרון"}
+};
+function show(v){
+  [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  $("learn").hidden=v!=="learn";$("play").hidden=v==="learn";
+  testing=v==="test";order=[...Array(12).keys()].sort(()=>Math.random()-.5);$("nav").hidden=testing;qn=good=0;wrong=[];
+  if(v!=="learn"){$("help").textContent="רמז";next()}
+  scrollTo(0,0);
+}
+const card=(t,body,q,a)=>`<div class="board"><h2>${t}</h2>${body}${q?`<details><summary>נסה בעצמך: ${q}</summary>${a}</details>`:""}</div>`;
+$("learn").innerHTML=
+card("כפל שברים",`<p>״כפול״ בשברים אומר הרבה פעמים <b>״מתוך״</b>. ${M(`${F(1,2)} × ${F(3,4)}`)} זה חצי מתוך שלושה רבעים, כמו חצי ממה שנשאר מפיצה.</p><p>כופלים מונה במונה ומכנה במכנה:<br>${M(`${F(1,2)} × ${F(3,4)} = ${F(3,8)}`)}</p><p>מספר שלם כותבים מעל 1:<br>${M(`5 × ${F(2,3)} = ${F(5,1)} × ${F(2,3)} = ${F(10,3)} = 3${F(1,3)}`)}</p>`,M(`${F(2,5)} × ${F(3,7)}`),M(F(6,35)))+
+card("חילוק: כמה פעמים נכנס?",`<p>${M(`4 : ${F(1,2)}`)} שואל: <b>כמה חצאים יש ב־4?</b><br>בכל שלם יש 2 חצאים, לכן ${M("4 × 2 = 8")}.</p><p>לכן במקום לחלק <b>הופכים את השבר השני וכופלים</b>. את הראשון לא הופכים.<br>${M(`${F(3,5)} : ${F(2,7)} = ${F(3,5)} × ${F(7,2)} = ${F(21,10)} = 2${F(1,10)}`)}</p><p>חילוק במספר שלם זה לחלק בין אנשים. חצי עוגה ל־3 ילדים:<br>${M(`${F(1,2)} : 3 = ${F(1,2)} × ${F(1,3)} = ${F(1,6)}`)}</p>`,M(`5 : ${F(1,4)}`),"20")+
+card("מספר מעורב",`<p>לפני כפל או חילוק <b>תמיד</b> הופכים אותו לשבר. ב־${M(`3${F(1,2)}`)} יש 3 שלמים, כל אחד 2 חצאים, ועוד חצי:<br>${M(`3${F(1,2)} = ${F("3×2+1",2)} = ${F(7,2)}`)}</p>`,M(`2${F(2,3)}`),M(F(8,3)))+
+card("מספר חסר",`<p>ב־${M("3 × ___ = 12")} מוצאים את החסר בחילוק: ${M("12 : 3 = 4")}. בשברים אותו דבר:<br>${M(`${F(1,4)} × ___ = ${F(3,20)}`)}<br>${M(`${F(3,20)} : ${F(1,4)} = ${F(3,20)} × ${F(4,1)} = ${F(3,5)}`)}</p>`)+
+card("בעיה מילולית",`<p>היו ${M(`1${F(1,2)}`)} ק״ג קמח והשתמשתי ב־${M(F(1,5))} ממנו. כמה השתמשתי?</p><p>״חמישית <b>מתוך</b>״ זה כפל:<br>${M(`${F(3,2)} × ${F(1,5)} = ${F(3,10)}`)}</p>`)+
+card("צמצום",`<p>בסוף בודקים אם אפשר לחלק את המונה ואת המכנה באותו מספר:<br>${M(`${F(12,18)} = ${F(2,3)}`)} (חילקנו ב־6)</p>`)+
+`<button class="main" id="start">למדתי, לתרגול</button>`;
+[...$("tabs").children].forEach(b=>b.onclick=()=>show(b.dataset.v));
+$("start").onclick=()=>show("practice");
+groups.forEach(([name],i)=>{
+  const b=document.createElement("button");b.textContent=name;b.setAttribute("aria-pressed",i===mode);
+  b.onclick=()=>{mode=i;[...$("nav").children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));$("help").textContent="רמז";next()};
+  $("nav").append(b);
+});
+const _next=next;next=()=>{$("help").textContent="רמז";_next()};
+show("learn");
+</script>
+</body>
+</html>

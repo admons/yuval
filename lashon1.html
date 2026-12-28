@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>הבניינים בעברית</title>
+<meta name="claude:search" content="תרגול לשון לכיתה ו׳: שבעת הבניינים וניתוח פועל לפי בניין, זמן, גוף ושורש. כולל הסברים, תרגול עם רמזים ומבחן עם ציון.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#dfe5ea;--board:#fdfefe;--ink:#23246b;--red:#a94f12;--green:#14734a;--line:#aab4be;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#12161b;--board:#1d242c;--ink:#e4e6ff;--red:#ffab6b;--green:#6fdca6;--line:#4a5663}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#12161b;--board:#1d242c;--ink:#e4e6ff;--red:#ffab6b;--green:#6fdca6;--line:#4a5663}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Rubik,Arial,sans-serif;font-size:18px;line-height:1.8}
+main{max-width:34rem;margin:auto;padding:16px}
+h1{margin:0 0 10px;font-size:1.6rem}
+h2{margin:0;color:var(--red);font-size:1.25rem}
+button,input,select{font:inherit;color:var(--ink);background:var(--board);border:2px solid var(--line);border-radius:10px;padding:6px 10px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+[aria-pressed=true]{background:var(--ink);color:var(--board)}
+.board{background:var(--board);border:6px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px}
+.word{font-size:2.6rem;text-align:center;font-family:"Times New Roman",serif}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0}
+label select,label input{width:65%}
+.main{background:var(--red);color:var(--board);border-color:var(--red);font-weight:700}
+summary{cursor:pointer;color:var(--red)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>הבניינים בעברית</h1>
+<nav id="tabs"><button data-v="learn">1. לומדים</button><button data-v="practice">2. מתרגלים</button><button data-v="test">3. מבחן</button></nav>
+<section id="learn"></section>
+<div id="play" hidden>
+<nav id="nav"></nav>
+<form class="board" id="form">
+<div id="info"></div>
+<div class="word" id="q"></div>
+<div id="fields"></div>
+<div id="msg" role="status"></div>
+<button class="main" id="go">בדיקה</button> <button type="button" id="help">רמז</button>
+<div id="hint"></div>
+</form>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const B=["פָּעַל (קל)","נִפְעַל","הִפְעִיל","הֻפְעַל","פִּעֵל","פֻּעַל","הִתְפַּעֵל"];
+const T=["עבר","הווה","עתיד","ציווי"];
+const P=["מדבר (אני)","מדברים (אנחנו)","נוכח (אתה)","נוכחת (את)","נוכחים (אתם)","נסתר (הוא)","נסתרת (היא)","נסתרים (הם)","רבים"];
+// word,tense,person,root — one row per binyan
+const data=[
+"כָּתַבְתִּי,0,0,כתב;שָׁמַרְנוּ,0,1,שמר;לָמְדוּ,0,7,למד;סוֹגֶרֶת,1,6,סגר;רוֹקְדִים,1,8,רקד;אֶזְכֹּר,2,0,זכר;סְגֹר,3,2,סגר;כִּתְבוּ,3,4,כתב",
+"נִכְנַסְתִּי,0,0,כנס;נִשְׁבְּרָה,0,6,שבר;נִכְנָסִים,1,8,כנס;נִשָּׁמֵר,2,1,שמר;הִכָּנְסוּ,3,4,כנס;הִזָּהֲרִי,3,3,זהר",
+"הִדְלַקְתִּי,0,0,דלק;הִסְבִּירָה,0,6,סבר;מַלְבִּישׁ,1,5,לבש;מַזְמִינִים,1,8,זמן;אַקְשִׁיב,2,0,קשב;יַדְלִיקוּ,2,7,דלק;הַדְלֵק,3,2,דלק;הַקְשִׁיבוּ,3,4,קשב",
+"הֻסְבַּר,0,5,סבר;הֻזְמַנְתִּי,0,0,זמן;מֻדְלֶקֶת,1,6,דלק;מֻזְמָנִים,1,8,זמן;יֻסְבְּרוּ,2,7,סבר;נֻזְמַן,2,1,זמן",
+"סִפַּרְתִּי,0,0,ספר;בִּשְּׁלוּ,0,7,בשל;מְנַגֵּן,1,5,נגן;מְצַלֶּמֶת,1,6,צלם;אֲסַדֵּר,2,0,סדר;יְקַבְּלוּ,2,7,קבל;סַדְּרִי,3,3,סדר;דַּבְּרוּ,3,4,דבר",
+"בֻּשַּׁל,0,5,בשל;סֻדְּרָה,0,6,סדר;מְצֻלָּמִים,1,8,צלם;מְסֻדֶּרֶת,1,6,סדר;יְבֻשַּׁל,2,5,בשל;יְצֻלְּמוּ,2,7,צלם",
+"הִתְלַבַּשְׁתִּי,0,0,לבש;הִתְקַשְּׁרָה,0,6,קשר;מִתְנַדֵּב,1,5,נדב;מִתְרַגְּשִׁים,1,8,רגש;אֶתְקַלֵּחַ,2,0,קלח;נִתְכַּתֵּב,2,1,כתב;הִתְלַבְּשִׁי,3,3,לבש;הִתְקָרְבוּ,3,4,קרב"
+].flatMap((row,b)=>row.split(";").map(s=>{const [w,t,p,r]=s.split(",");return{w,v:{b,t:+t,p:+p,r}}}));
+const modes=[["רק בניין",["b"]],["רק שורש",["r"]],["ניתוח מלא",["b","t","p","r"]]];
+const label={b:"בניין",t:"זמן",p:"גוף",r:"שורש"},opts={b:B,t:T,p:P};
+const clues=["בלי תוספת לפני השורש (בהווה יש ו׳ אחרי האות הראשונה)","נ׳ לפני השורש בעבר ובהווה. בעתיד ובציווי יש דגש באות הראשונה","בעבר ה׳ בחיריק, בהווה מ׳ בפתח. לפעמים י׳ לפני האות האחרונה","התנועה ״u״ (קובוץ) מתחת לתוספת, וזה סביל","דגש באות האמצעית (בדרך כלל), והפעולה פעילה","התנועה ״u״ (קובוץ) מתחת לאות הראשונה של השורש, וזה סביל","התוספת הִת, או ת׳ אחרי אות התחלה (מִתְ, יִתְ, אֶתְ)"];
+const norm=s=>s.replace(/[^א-ת]/g,"").replace(/[ךםןףץ]/g,c=>({ך:"כ",ם:"מ",ן:"נ",ף:"פ",ץ:"צ"}[c]));
+const shuffle=a=>[...a].sort(()=>Math.random()-.5);
+let mode=2,testing=false,queue=[],cur,done,tried,helped,right=0,total=0,qn=0,points=0,max=0,wrong=[];
+const sol=q=>`${q.w}: ${B[q.v.b]} · ${T[q.v.t]} · ${P[q.v.p]} · ${q.v.r.split("").join("-")}`;
+function status(){$("info").textContent=testing?`שאלה ${qn+1} מתוך 10`:`נכון בניסיון ראשון: ${right} מתוך ${total}`}
+function next(){
+  if(!testing&&!queue.length)queue=shuffle(data);
+  cur=queue.pop();done=tried=helped=false;status();
+  $("q").textContent=cur.w;$("msg").textContent=$("hint").textContent="";$("go").textContent="בדיקה";$("help").hidden=testing;
+  $("fields").innerHTML=modes[testing?2:mode][1].map(k=>`<label>${label[k]}${k==="r"?'<input id="r" autocomplete="off" placeholder="שלוש אותיות">':`<select id="${k}"><option value="">בחרו</option>${opts[k].map((o,i)=>`<option value="${i}">${o}</option>`).join("")}</select>`}</label>`).join("");
+}
+function say(s,c){$("msg").textContent=s;$("msg").style.color=`var(--${c})`}
+function finish(){
+  $("info").textContent="סוף המבחן";$("q").textContent=Math.round(points/max*100);$("fields").innerHTML="";
+  say(wrong.length?"הציון למעלה. כדאי לחזור על אלה:":"מצוין, הכול נכון!",wrong.length?"red":"green");
+  $("hint").innerHTML=wrong.map(w=>`<div>${w}</div>`).join("");$("go").textContent="מבחן חדש";
+}
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  if(done){
+    if(testing){if(qn===10){show("test");return}if(++qn===10){finish();return}}
+    next();return;
+  }
+  const keys=modes[testing?2:mode][1];
+  if(keys.some(k=>!$(k).value.trim())){say("מלאו את כל השדות","red");return}
+  const bad=keys.filter(k=>k==="r"?norm($(k).value)!==norm(cur.v.r):+$(k).value!==cur.v[k]);
+  if(testing){
+    done=true;max+=4;points+=4-bad.length;if(bad.length)wrong.push(sol(cur));
+    say(bad.length?`טעות ב: ${bad.map(k=>label[k]).join(", ")}`:"נכון!",bad.length?"red":"green");
+    $("hint").textContent=bad.length?sol(cur):"";$("go").textContent=qn===9?"לציון":"לשאלה הבאה";return;
+  }
+  if(!tried){tried=true;total++;if(!bad.length&&!helped)right++}
+  if(!bad.length){done=true;say("כל הכבוד!","green");$("hint").textContent=sol(cur);$("go").textContent="לשאלה הבאה";$("help").hidden=true}
+  else say(`כדאי לבדוק שוב: ${bad.map(k=>label[k]).join(", ")}`,"red");
+  status();
+};
+$("help").onclick=()=>{
+  if(!helped){helped=true;$("hint").innerHTML=`סימן לבניין: ${clues[cur.v.b]}.<br>לשורש: מורידים את התוספות של הבניין, הזמן והגוף. לחצו שוב לפתרון.`;return}
+  if(!tried){total++;status()}
+  done=true;$("hint").textContent=sol(cur);$("go").textContent="לשאלה הבאה";$("help").hidden=true;
+};
+function show(v){
+  [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  $("learn").hidden=v!=="learn";$("play").hidden=v==="learn";
+  testing=v==="test";$("nav").hidden=testing;qn=points=max=0;wrong=[];queue=[];
+  if(testing){
+    const one=B.map((_,b)=>shuffle(data.filter(q=>q.v.b===b))[0]);
+    queue=shuffle([...one,...shuffle(data.filter(q=>!one.includes(q))).slice(0,3)]);
+  }
+  if(v!=="learn")next();
+  scrollTo(0,0);
+}
+const card=(t,h)=>`<div class="board"><h2>${t}</h2>${h}</div>`;
+const ex=["שָׁמַר","נִשְׁמַר","הִסְבִּיר","הֻסְבַּר","שִׁלֵּם","שֻׁלַּם","הִתְקַשֵּׁר"];
+$("learn").innerHTML=
+card("מה זה שורש ומה זה בניין?",`<p><b>השורש</b> הוא ״הלב״ של המילה, בדרך כלל 3 אותיות שנותנות את המשמעות. <b>הבניין</b> הוא תבנית קבועה, כמו תבנית לעוגיות, שיוצקים לתוכה שורשים.</p><p>אותו שורש ל־ב־ש:<br>לָבַשׁ (שם על עצמו בגד) · הִלְבִּישׁ (את מישהו אחר) · הִתְלַבֵּשׁ (את עצמו)</p>`)+
+card("שבעת הבניינים",B.map((b,i)=>`<p><b>${i+1}. ${b}</b>: ${ex[i]}<br><small>${clues[i]}</small></p>`).join("")+`<p>טריק: יש זוגות של פעיל וסביל. הוא <b>הִסְבִּיר</b> ← זה <b>הֻסְבַּר</b>. הוא <b>שִׁלֵּם</b> ← זה <b>שֻׁלַּם</b>.</p>`)+
+card("זמן וגוף",`<p><b>עבר</b>: כבר קרה. הסוף מגלה את הגוף: ־תִּי (אני), ־נוּ (אנחנו), ־וּ (הם).<br><b>הווה</b>: קורה עכשיו. הרבה פעמים מתחיל ב־מ׳. כותבים רק נסתר, נסתרת או רבים.<br><b>עתיד</b>: מתחיל באותיות <b>אית״ן</b>: א׳ (אני), י׳ (הוא, הם), ת׳ (אתה, את, היא, אתם), נ׳ (אנחנו).<br><b>ציווי</b>: בקשה או פקודה: סְגֹר!</p><p>שימו לב: ״תְּטַפֵּל״ יכול להיות אתה או היא. צריך לקרוא את המשפט.</p>`)+
+card("איך מנתחים? 4 צעדים",`<p>הפועל: <b>הִפְקַדְנוּ</b><br>1. זמן: כבר קרה, <b>עבר</b>.<br>2. גוף: הסוף ־נוּ, <b>אנחנו</b>.<br>3. בניין: הִ בהתחלה, <b>הִפְעִיל</b>.<br>4. שורש: מורידים ה׳ ו־נו, נשאר <b>פ־ק־ד</b>.</p><details><summary>נסו בעצמכם: מִתְנַהֵל</summary>התפעל, הווה, נסתר (הוא), נ־ה־ל</details>`)+
+`<button class="main" id="start">למדתי, לתרגול</button>`;
+[...$("tabs").children].forEach(b=>b.onclick=()=>show(b.dataset.v));
+$("start").onclick=()=>show("practice");
+modes.forEach(([n],i)=>{
+  const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-pressed",i===mode);
+  b.onclick=()=>{mode=i;[...$("nav").children].forEach((c,j)=>c.setAttribute("aria-pressed",j===i));next()};
+  $("nav").append(b);
+});
+show("learn");
+</script>
+</body>
+</html>
